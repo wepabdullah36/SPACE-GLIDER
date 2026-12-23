@@ -107,6 +107,12 @@
         profile.coins += run.coins + winBonus;
         profile.crystals += run.crystals;
 
+        // A checkpoint restart is the same attempt, so it replaces its earlier score.
+        if (run.replaces) {
+            const list = data.leaderboard[run.mode];
+            const old = list.findIndex((e) => e.name === profile.name && e.value === run.replaces);
+            if (old >= 0) list.splice(old, 1);
+        }
         let rank = 0;
         if (run.mode === 'time') {
             if (run.won) rank = submitScore(data, 'time', profile.name, Math.round(run.seconds * 100) / 100, key);
