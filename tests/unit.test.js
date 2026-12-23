@@ -139,6 +139,70 @@ test('checkpoint resume restores gates and score', () => {
     assert.equal(engine.summary(run).gatesThisRun, 0);
 });
 
+test('time trial finishes at 20 gates; endless changes world every 15', () => {
+    const fly = (mode, stopAt) => {
+        const run = engine.create({ mode, rng: progress.seeded(9) });
+        const worlds = new Set();
+        for (let i = 0; i < 30000 && !run.over && run.gatesPassed < stopAt; i++) {
+            run.timers.invuln = 999;
+            run.fuel = run.maxFuel;
+            engine.step(run, bot(run));
+            worlds.add(run.world.id);
+        }
+        return { run, worlds };
+    };
+    const timed = fly('time', 99).run;
+    assert.ok(timed.won);
+    assert.equal(timed.gatesPassed, 20);
+    assert.equal(fly('endless', 61).worlds.size, 5);
+});
+
+test('gates, asteroids and drones all damage the ship; gates move', () => {
+    ['asteroid', 'drone'].forEach((type) => {
+        const run = engine.create({ mode: 'endless' });
+        run.hazards = [{ type, x: run.ship.x + 20, y: run.ship.y + 15, baseY: run.ship.y + 15, amp: 0, vx: 0, vy: 0, r: 15, spin: 0 }];
+        engine.step(run, {});
+        assert.equal(run.hits, 1, type);
+    });
+    const run = engine.create({ mode: 'levels', level: 20 });
+    Object.assign(run.gates[0], { x: run.ship.x, baseY: 10, gapY: 10, move: 0, gap: 100 });
+    engine.step(run, {});
+    assert.equal(run.hits, 1);
+    const moving = engine.create({ mode: 'levels', level: 20 });
+    const before = moving.gates[0].gapY;
+    for (let i = 0; i < 30; i++) engine.step(moving, {});
+    assert.notEqual(moving.gates[0].gapY, before);
+});
+
+test('clean gates build a combo multiplier; a hit resets it', () => {
+    const run = engine.create({ mode: 'endless' });
+    const pass = () => {
+        run.gates = [{ x: run.ship.x - 80, gapY: 100, baseY: 100, gap: 500, move: 0, passed: false }];
+        run.ship.y = 250;
+        run.ship.velocity = 0;
+        engine.step(run, {});
+    };
+    for (let i = 0; i < 10; i++) pass();
+    assert.ok(run.combo >= 10);
+    assert.ok(engine.multiplier(run) >= 3);
+    run.ship.y = -50;
+    engine.step(run, {});
+    assert.equal(run.combo, 0);
+});
+
+test('world trophies and statistics are recorded', () => {
+    const data = storage.sanitize(null);
+    const p = data.profiles[0];
+    for (let level = 1; level <= 4; level++) {
+        progress.applyRun(data, p, {
+            mode: 'levels', level, won: true, stars: 2, score: 10, gates: 8, gatesThisRun: 8, coins: 1,
+            crystals: 0, powerups: 0, hits: 1, bestCombo: 3, seconds: 15, resumed: false
+        }, '2026-12-23');
+    }
+    assert.ok(p.trophies.includes('world_nebula'));
+    assert.deepEqual([p.stats.runs, p.stats.gates, p.stats.hits, p.stats.levelsWon, p.stats.playTime], [4, 32, 4, 4, 60]);
+});
+
 test('resize keeps gaps on screen', () => {
     const run = engine.create({ mode: 'levels', level: 20, width: 1400, height: 900 });
     engine.resize(run, 700, 460);
