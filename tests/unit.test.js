@@ -298,3 +298,19 @@ test('profiles, export/import and blocked storage', () => {
     const blocked = storage.createStore({ getItem() { throw new Error(); }, setItem() { throw new Error(); } });
     assert.equal(blocked.save(), false);
 });
+
+test('space weather warns, activates and clears; Classic stays calm', () => {
+    const SG = globalThis.SG;
+    const fly = (mode) => {
+        const run = SG.engine.create({ mode, rng: () => 0.5 });
+        const seen = new Set();
+        for (let i = 0; i < 1600; i++) {
+            run.hp = run.maxHp = 99; run.over = false; run.fuel = run.maxFuel; run.ship.y = 300; run.ship.velocity = 0;
+            SG.engine.step(run, {});
+            seen.add(run.weather ? (run.weather.active ? 'active' : 'warn') : 'calm');
+        }
+        return [[...seen].sort().join(), run.weather];
+    };
+    assert.deepStrictEqual(fly('endless'), ['active,calm,warn', null]);
+    assert.strictEqual(fly('classic')[0], 'calm');
+});

@@ -351,6 +351,17 @@
                     ctx.stroke();
                 }
                 effects(frozen);
+                const wx = run.weather && run.weather.active && !run.over ? run.weather.type : '';
+                if (wx === 'fog') {
+                    const fog = ctx.createRadialGradient(cx, cy, 90, cx, cy, 480);
+                    fog.addColorStop(0, 'rgba(150,170,200,0)');
+                    fog.addColorStop(1, 'rgba(150,170,200,0.92)');
+                    ctx.fillStyle = fog;
+                    ctx.fillRect(-20, -20, run.width + 40, run.height + 40);
+                } else if (wx === 'flare' || wx === 'radiation') {
+                    ctx.fillStyle = wx === 'flare' ? 'rgba(255,140,0,0.14)' : 'rgba(80,255,80,0.11)';
+                    ctx.fillRect(-20, -20, run.width + 40, run.height + 40);
+                }
             }
             ctx.restore();
         }

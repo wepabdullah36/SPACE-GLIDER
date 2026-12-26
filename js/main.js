@@ -189,6 +189,9 @@
         $('hudFuelBar').style.width = ratio * 100 + '%';
         $('hudFuel').classList.toggle('low', ratio < 0.25);
         $('hudCoins').textContent = `● ${run.coins}   ◆ ${run.crystals}`;
+        const w = run.weather;
+        const warning = w ? `${w.active ? '' : 'INCOMING: '}${w.name}` : '';
+        if ($('hudWeather').textContent !== warning) $('hudWeather').textContent = warning;
         const mult = engine.multiplier(run);
         $('hudCombo').textContent = run.combo > 1 ? `COMBO ${run.combo}${mult > 1 ? ' · x' + mult : ''}` : '';
         $('hudTimers').textContent = ['shield', 'boost', 'magnet', 'double'].filter((k) => run.timers[k] > 0)

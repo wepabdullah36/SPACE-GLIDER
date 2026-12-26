@@ -56,7 +56,12 @@ tests/                unit and browser tests
 - Tested in Chromium (including emulated phones and a tablet), not on physical devices, Safari or Firefox.
 - Sound was checked as being generated, not judged by ear; the gamepad was tested with a simulated controller.
 - Level difficulty was tuned with an autopilot and needs human play-testing.
-- No offline/installable (PWA) mode.
+
+## Space weather
+In Levels, Endless and Survival, a warned event hits every so often: asteroid storm, meteor shower, cosmic radiation, solar flare or space fog.
+
+## Install and deploy
+Served over HTTPS, the game can be installed and plays offline after the first load. To deploy: in GitHub set Settings → Pages → Source to **GitHub Actions**, then push. If the `github-pages` environment rejects your branch, merge into `main`.
 
 ## Credits
 - Original game and design: Abdullah Imran ([@wepabdullah36](https://github.com/wepabdullah36))

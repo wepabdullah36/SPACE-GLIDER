@@ -54,6 +54,7 @@
 
         // flap, gate and crash keep the pitches of the original game.
         const SOUNDS = {
+        weatherWarn: [[440, 0.18, 'square', 0.12, 0], [330, 0.25, 'square', 0.12, 0.2]],
             flap: [[400, 0.1, 'sine', 0.3]],
             gate: [[800, 0.1, 'sine', 0.3]],
             crash: [[200, 0.5, 'sine', 0.35]],

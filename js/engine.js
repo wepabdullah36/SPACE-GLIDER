@@ -259,6 +259,35 @@
 
     const multiplier = (run) => Math.min(5, 1 + Math.floor(run.combo / 5));
 
+    /* Space weather: calm, then a 3s warning, then 8s of effect. */
+    const WEATHER = {
+        asteroids: 'Asteroid storm', meteors: 'Meteor shower', radiation: 'Cosmic radiation: power-ups drain fast',
+        flare: 'Solar flare: fuel drains fast', fog: 'Space fog: low visibility'
+    };
+    const CALM = 15 * FPS, WARN = 3 * FPS, ACTIVE = 8 * FPS;
+
+    function weather(run) {
+        if (run.mode === 'classic' || run.mode === 'time') return;
+        const at = run.frame % (CALM + WARN + ACTIVE);
+        if (at === CALM) {
+            const kinds = Object.keys(WEATHER);
+            const type = kinds[Math.floor(run.rng() * kinds.length)];
+            run.weather = { type, name: WEATHER[type], active: false };
+            emit(run, 'weatherWarn');
+        }
+        if (!run.weather) return;
+        if (at === 0) { run.weather = null; return; }
+        if (at === CALM + WARN) run.weather.active = true;
+        if (!run.weather.active) return;
+        const { type } = run.weather;
+        const { rng, width, height, timers } = run;
+        const y = () => 20 + rng() * (height - 40);
+        if (type === 'asteroids' && run.frame % 50 === 0) addAsteroid(run, width + 30, y(), 0, (rng() - 0.5) * 1.2);
+        if (type === 'meteors' && run.frame % 65 === 0) addAsteroid(run, width + 30, y(), -3, 1.5);
+        if (type === 'flare' && run.usesFuel) run.fuel = Math.max(0, run.fuel - FUEL_PER_FRAME);
+        if (type === 'radiation') ['shield', 'boost', 'magnet', 'double'].forEach((k) => { if (timers[k] > 0) timers[k]--; });
+    }
+
     function step(run, input) {
         run.events.length = 0;
         if (run.over) return run;
@@ -267,6 +296,7 @@
         const t = run.timers;
         Object.keys(t).forEach((k) => { if (t[k] > 0) t[k] = Math.max(0, t[k] - 1); });
 
+        weather(run);
         const tune = tuning(run);
         const speed = tune.speed * (t.boost > 0 ? 1.8 : 1);
         moveShip(run, input);
