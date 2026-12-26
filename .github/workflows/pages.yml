@@ -1,12 +1,14 @@
-name: Deploy to GitHub Pages
+﻿name: Deploy to GitHub Pages
+
 on:
   push:
-    branches: [main, checkpoint-x-space-glider-upgrade]
-  workflow_dispatch:
+    branches: [main]
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
